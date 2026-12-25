@@ -1,0 +1,70 @@
+{
+  "name": "Zillow Detail Scraper — Single Home Enrichment Quickstart (RapidAPI)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Zillow Single Home Enrichment Quickstart\n\n1. Subscribe (free Basic tier: 10 requests/mo) at https://rapidapi.com/benthepythondev/api/zillow-detail-scraper1\n2. Set environment variable `RAPIDAPI_KEY` in n8n (or replace `$env.RAPIDAPI_KEY` in the HTTP Request header).\n3. Click **Test workflow** to enrich `7706 Cloudberry Cir, Austin, TX 78745` with price, Zestimate, rent Zestimate, gross yield, Walk Score, agent phone, and 3 comps.",
+        "height": 220,
+        "width": 620,
+        "color": 4
+      },
+      "id": "z1-note",
+      "name": "Setup Instructions",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-240, -240]
+    },
+    {
+      "parameters": {},
+      "id": "z1-manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-220, 80]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://zillow-detail-scraper1.p.rapidapi.com/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "X-RapidAPI-Key", "value": "={{ $env.RAPIDAPI_KEY }}" },
+            { "name": "X-RapidAPI-Host", "value": "zillow-detail-scraper1.p.rapidapi.com" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"homes\":[\"https://www.zillow.com/homedetails/7706-Cloudberry-Cir-Austin-TX-78745/29503576_zpid/\"],\"maxComparables\":3,\"includeZestimateHistory\":false,\"includeLocationScores\":true}",
+        "options": {}
+      },
+      "id": "z1-http",
+      "name": "Fetch Zillow Property Details",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [60, 80]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.all().map((i) => i.json);\nconst rows = Array.isArray(raw[0]) ? raw[0] : raw;\nreturn rows.map((h) => ({\n  json: {\n    zpid: h.zpid ?? null,\n    address: h.address ?? h.input ?? null,\n    city: h.city ?? null,\n    state: h.state ?? null,\n    zip: h.zip ?? null,\n    homeStatus: h.homeStatus ?? null,\n    price: h.price ?? null,\n    zestimate: h.zestimate ?? null,\n    rentZestimate: h.rentZestimate ?? null,\n    grossRentalYield: h.grossRentalYield ?? null,\n    pricePerSqft: h.pricePerSqft ?? null,\n    bedrooms: h.bedrooms ?? null,\n    bathrooms: h.bathrooms ?? null,\n    livingArea: h.livingArea ?? null,\n    daysOnZillow: h.daysOnZillow ?? null,\n    staleListing: Boolean(h.staleListing),\n    taxAnnualAmount: h.taxAnnualAmount ?? null,\n    walkScore: h.walkScore ?? null,\n    agentName: h.agentName ?? null,\n    agentPhone: h.agentPhone ?? null,\n    comparablesCount: Array.isArray(h.comparables) ? h.comparables.length : 0,\n    url: h.url ?? null\n  }\n}));"
+      },
+      "id": "z1-parse",
+      "name": "Normalize Underwriting Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [360, 80]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Fetch Zillow Property Details", "type": "main", "index": 0 }]]
+    },
+    "Fetch Zillow Property Details": {
+      "main": [[{ "node": "Normalize Underwriting Fields", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": [{ "name": "zillow" }, { "name": "rapidapi" }, { "name": "real-estate" }]
+}

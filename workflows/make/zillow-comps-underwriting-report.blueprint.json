@@ -1,0 +1,68 @@
+{
+  "name": "Zillow Detail Scraper — Webhook Comps & Underwriting Report (Make.com Blueprint)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": {},
+      "mapper": {},
+      "metadata": {
+        "designer": { "x": 0, "y": 0, "name": "Receive Home Lookup Webhook" },
+        "notes": "POST JSON {\"home\":\"7706 Cloudberry Cir, Austin, TX 78745\",\"maxComparables\":5}"
+      }
+    },
+    {
+      "id": 2,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://zillow-detail-scraper1.p.rapidapi.com/",
+        "method": "post",
+        "headers": [
+          { "name": "Content-Type", "value": "application/json" },
+          { "name": "X-RapidAPI-Key", "value": "YOUR_RAPIDAPI_KEY" },
+          { "name": "X-RapidAPI-Host", "value": "zillow-detail-scraper1.p.rapidapi.com" }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "parseResponse": true,
+        "data": "{\"homes\":[\"{{1.home}}\"],\"maxComparables\":{{ifempty(1.maxComparables; 5)}},\"includeZestimateHistory\":false,\"includeLocationScores\":true}"
+      },
+      "metadata": {
+        "designer": { "x": 300, "y": 0, "name": "Fetch Subject Property + Comps" }
+      }
+    },
+    {
+      "id": 3,
+      "module": "gateway:WebhookRespond",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "status": "200",
+        "body": "{\"zpid\":\"{{2.data[1].zpid}}\",\"address\":\"{{2.data[1].address}}\",\"price\":{{2.data[1].price}},\"zestimate\":{{2.data[1].zestimate}},\"rentZestimate\":{{2.data[1].rentZestimate}},\"grossRentalYield\":{{2.data[1].grossRentalYield}},\"walkScore\":{{2.data[1].walkScore}},\"comparables\":{{2.data[1].comparables}}}",
+        "headers": [{ "key": "Content-Type", "value": "application/json" }]
+      },
+      "metadata": {
+        "designer": { "x": 620, "y": 0, "name": "Respond with Comps Underwriting JSON" }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": { "orphans": [] },
+    "zone": "us1.make.com"
+  }
+}

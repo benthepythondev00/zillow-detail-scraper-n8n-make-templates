@@ -1,0 +1,74 @@
+{
+  "name": "Zillow Detail Scraper — Batch 20-Home Address & CRM/Sheet Enricher (Make.com Blueprint)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://zillow-detail-scraper1.p.rapidapi.com/",
+        "method": "post",
+        "headers": [
+          { "name": "Content-Type", "value": "application/json" },
+          { "name": "X-RapidAPI-Key", "value": "YOUR_RAPIDAPI_KEY" },
+          { "name": "X-RapidAPI-Host", "value": "zillow-detail-scraper1.p.rapidapi.com" }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "parseResponse": true,
+        "data": "{\"homes\":[\"https://www.zillow.com/homedetails/7706-Cloudberry-Cir-Austin-TX-78745/29503576_zpid/\",\"3750 N Pittsburgh Ave, Chicago, IL 60634\"],\"maxComparables\":0,\"includeZestimateHistory\":false,\"includeLocationScores\":true}"
+      },
+      "metadata": {
+        "designer": { "x": 0, "y": 0, "name": "Batch Fetch Up to 20 Homes" },
+        "notes": "Pass up to 20 mixed Zillow URLs, ZPIDs, or US addresses in homes[] in a single RapidAPI request."
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": { "x": 300, "y": 0, "name": "Split Batch into Individual Homes" }
+      }
+    },
+    {
+      "id": 3,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://hooks.example.com/crm-or-sheets-upsert",
+        "method": "post",
+        "headers": [{ "name": "Content-Type", "value": "application/json" }],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "parseResponse": true,
+        "data": "{\"zpid\":\"{{2.zpid}}\",\"address\":\"{{2.address}}\",\"price\":{{2.price}},\"zestimate\":{{2.zestimate}},\"rentZestimate\":{{2.rentZestimate}},\"grossRentalYield\":{{2.grossRentalYield}},\"taxAnnualAmount\":{{2.taxAnnualAmount}},\"walkScore\":{{2.walkScore}},\"agentName\":\"{{2.agentName}}\",\"agentPhone\":\"{{2.agentPhone}}\"}"
+      },
+      "metadata": {
+        "designer": { "x": 600, "y": 0, "name": "Upsert Row to CRM / Google Sheets Webhook" }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": { "orphans": [] },
+    "zone": "us1.make.com"
+  }
+}

@@ -1,0 +1,15 @@
+# Zillow Detail Scraper n8n Workflows & Make.com Blueprints (MIT)
+
+> Free MIT-licensed n8n JSON workflows and Make.com scenario blueprints for Zillow Detail Scraper on RapidAPI (`POST https://zillow-detail-scraper1.p.rapidapi.com/`).
+
+## Key links
+- RapidAPI listing & pricing: https://rapidapi.com/benthepythondev/api/zillow-detail-scraper1
+- GitHub n8n & Make templates: https://github.com/benthepythondev00/zillow-detail-scraper-n8n-make-templates
+- MIT MCP wrapper & 8 AI client configs: https://github.com/benthepythondev00/zillow-detail-scraper-mcp
+- Live sample output (71 fields): https://raw.githubusercontent.com/benthepythondev00/zillow-detail-scraper-n8n-make-templates/main/examples/live-sample-response.json
+
+## Included workflows (4 n8n + 4 Make.com)
+- Single-home enrichment quickstart (price, Zestimate, rent Zestimate, gross yield, Walk Score, agent contact)
+- Batch address-to-CRM / Google Sheets enricher (up to 20 URLs, ZPIDs, or US addresses per request)
+- Daily stale-listing and price-cut deal alert router (Slack / Webhook)
+- On-demand webhook comparables underwriting report (`maxComparables: 5`, median comp price/sqft spread)

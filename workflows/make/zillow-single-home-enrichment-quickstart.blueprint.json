@@ -1,0 +1,77 @@
+{
+  "name": "Zillow Detail Scraper — Single Home Enrichment Quickstart (Make.com Blueprint)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://zillow-detail-scraper1.p.rapidapi.com/",
+        "method": "post",
+        "headers": [
+          { "name": "Content-Type", "value": "application/json" },
+          { "name": "X-RapidAPI-Key", "value": "YOUR_RAPIDAPI_KEY" },
+          { "name": "X-RapidAPI-Host", "value": "zillow-detail-scraper1.p.rapidapi.com" }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "parseResponse": true,
+        "data": "{\"homes\":[\"https://www.zillow.com/homedetails/7706-Cloudberry-Cir-Austin-TX-78745/29503576_zpid/\"],\"maxComparables\":3,\"includeZestimateHistory\":false,\"includeLocationScores\":true}"
+      },
+      "metadata": {
+        "designer": { "x": 0, "y": 0, "name": "Fetch Zillow Property Details (RapidAPI)" },
+        "notes": "Replace YOUR_RAPIDAPI_KEY with your RapidAPI key from https://rapidapi.com/benthepythondev/api/zillow-detail-scraper1."
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": { "x": 300, "y": 0, "name": "Iterate Returned Properties" }
+      }
+    },
+    {
+      "id": 3,
+      "module": "util:SetMultipleVariables",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "variables": [
+          { "name": "zpid", "value": "{{2.zpid}}" },
+          { "name": "address", "value": "{{2.address}}" },
+          { "name": "price", "value": "{{2.price}}" },
+          { "name": "zestimate", "value": "{{2.zestimate}}" },
+          { "name": "rentZestimate", "value": "{{2.rentZestimate}}" },
+          { "name": "grossRentalYield", "value": "{{2.grossRentalYield}}" },
+          { "name": "walkScore", "value": "{{2.walkScore}}" },
+          { "name": "agentPhone", "value": "{{2.agentPhone}}" }
+        ]
+      },
+      "metadata": {
+        "designer": { "x": 600, "y": 0, "name": "Extract Key Underwriting Fields" }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": { "orphans": [] },
+    "zone": "us1.make.com"
+  }
+}

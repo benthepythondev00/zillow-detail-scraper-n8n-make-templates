@@ -1,0 +1,81 @@
+{
+  "name": "Zillow Detail Scraper — Daily Stale-Listing & High-Yield Deal Alerts (Make.com Blueprint)",
+  "flow": [
+    {
+      "id": 1,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "mapper": {
+        "url": "https://zillow-detail-scraper1.p.rapidapi.com/",
+        "method": "post",
+        "headers": [
+          { "name": "Content-Type", "value": "application/json" },
+          { "name": "X-RapidAPI-Key", "value": "YOUR_RAPIDAPI_KEY" },
+          { "name": "X-RapidAPI-Host", "value": "zillow-detail-scraper1.p.rapidapi.com" }
+        ],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "parseResponse": true,
+        "data": "{\"homes\":[\"https://www.zillow.com/homedetails/7706-Cloudberry-Cir-Austin-TX-78745/29503576_zpid/\"],\"maxComparables\":0,\"includeLocationScores\":false}"
+      },
+      "metadata": {
+        "designer": { "x": 0, "y": 0, "name": "Daily Watchlist Lookup" }
+      }
+    },
+    {
+      "id": 2,
+      "module": "builtin:BasicFeeder",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "array": "{{1.data}}"
+      },
+      "metadata": {
+        "designer": { "x": 300, "y": 0, "name": "Iterate Watchlist Homes" }
+      }
+    },
+    {
+      "id": 3,
+      "module": "http:ActionSendData",
+      "version": 3,
+      "parameters": {},
+      "filter": {
+        "name": "High Yield, Stale, or Price Cut",
+        "conditions": [
+          [{ "a": "{{2.grossRentalYield}}", "b": "6.5", "o": "number:greaterOrEqual" }],
+          [{ "a": "{{2.staleListing}}", "b": "true", "o": "boolean:equal" }],
+          [{ "a": "{{2.priceCuts}}", "b": "0", "o": "number:greater" }]
+        ]
+      },
+      "mapper": {
+        "url": "https://hooks.slack.com/services/REPLACE/WITH/WEBHOOK",
+        "method": "post",
+        "headers": [{ "name": "Content-Type", "value": "application/json" }],
+        "bodyType": "raw",
+        "contentType": "application/json",
+        "parseResponse": false,
+        "data": "{\"text\":\"[Zillow Deal] {{2.address}} | ${{2.price}} | Rent Est ${{2.rentZestimate}}/mo ({{2.grossRentalYield}}% gross) | DOM {{2.daysOnZillow}}d | Agent: {{2.agentName}} {{2.agentPhone}}\"}"
+      },
+      "metadata": {
+        "designer": { "x": 620, "y": 0, "name": "Send Slack Deal Alert" }
+      }
+    }
+  ],
+  "metadata": {
+    "instant": false,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": true,
+      "autoCommitTriggerLast": true,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": { "orphans": [] },
+    "zone": "us1.make.com"
+  }
+}
